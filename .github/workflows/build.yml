@@ -1,0 +1,30 @@
+name: Build Windows x64
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build unsigned executable
+        shell: pwsh
+        run: |
+          node --check app/ui.js
+          if ($LASTEXITCODE) { throw 'Invalid JavaScript' }
+          node pack.mjs
+          if ($LASTEXITCODE) { throw 'Packaging failed' }
+          ./desktop/build.ps1 -Html Orbit.html -Out Orbit.exe
+          (Get-FileHash Orbit.exe).Hash + '  Orbit.exe' | Set-Content SHA256SUMS -Encoding ascii
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Orbit-windows-x64-unsigned
+          path: |
+            Orbit.exe
+            SHA256SUMS
+          if-no-files-found: error
