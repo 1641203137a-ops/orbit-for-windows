@@ -25,7 +25,11 @@ GitHub Actions 生成 Orbit.exe 和 SHA256SUMS，仅保存为构建产物。发�
 
 ## Code signing policy
 
-目前未签名，未获得第三方签名服务授权。SHA256SUMS 仅用于核对文件完整性。维护者应从已审核的提交构建并核对产物后再发布。
+目前未签名。已于 2026-12-29 向 SignPath Foundation 申请免费开源代码签名，审核中；获批后，发布产物将使用 SignPath Foundation 的证书签名。SHA256SUMS 仅用于核对文件完整性。维护者应从已审核的提交构建并核对产物后再发布。
+
+团队角色：作者（Authors）、审核者（Reviewers）、批准者（Approvers）均为维护者本人（GitHub：1641203137a-ops）。
+
+隐私：Orbit 不收集、不上传任何用户数据，没有账号、统计或遥测；仅按用户操作向 persistent.oaistatic.com 查询和下载官方版本，后台检查结果只写入本机 %LOCALAPPDATA%\Orbit\last-auto.json。
 
 ## 许可
 
