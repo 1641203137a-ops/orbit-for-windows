@@ -1,0 +1,16 @@
+*
+!*/
+!.gitignore
+!README.md
+!LICENSE
+!pack.mjs
+!app/index.html
+!app/style.css
+!app/ui.js
+!desktop/Orbit.cs
+!desktop/Updater.cs
+!desktop/Update.ps1
+!desktop/build.ps1
+!desktop/app.manifest
+!.github/workflows/build.yml
+/desktop/package/

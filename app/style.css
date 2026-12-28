@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+:root{--blue:#174edb}
+body{margin:0;background:#f4f7fc;color:#18243b;font:16px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header{display:flex;align-items:center;padding-left:26px;background:white;border-bottom:1px solid #e1e7ef;font-size:20px;font-weight:bold;-webkit-app-region:drag}
+header span{font-size:14px;color:#637087;margin-left:15px;font-weight:400}
+header div{margin-left:auto;-webkit-app-region:no-drag}
+button{background:none;font:inherit;cursor:pointer;border:0;color:var(--blue);padding:0}
+header button{padding:15px 20px;font:14px "Microsoft YaHei UI";color:#47536b}
+header button:hover{background:#edf2ff}
+.layout,dialog{width:min(560px,90vw);background:white;margin:clamp(12px,5vh,70px) auto;padding:28px 40px;border-radius:20px;border:1px solid #e1e7ef;box-shadow:0 10px 38px #1b38600a}
+dialog{margin:auto}
+dialog::backdrop{background:#101e3a55}
+#steps,footer{display:flex;justify-content:space-between;align-items:center;color:#65718a;font-size:14px}
+.active{color:var(--blue);font-weight:600}
+h1{margin:18px 0 0;font-size:30px}
+.primary{background:var(--blue);color:white;font-weight:600;width:100%;border-radius:10px;padding:13px 0;margin-top:22px}
+.primary:hover{background:#1241bb}
+footer{border-top:1px solid #e1e7ef;margin-top:24px;padding-top:16px}
+@media(max-height:680px){.layout{margin:10px auto;padding:14px 30px}h1{margin-top:8px}}
+.versions{background:#f5f7fc;border:1px solid #e6ebf5;border-radius:16px;padding:4px 20px}
+.versions div{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:15px;color:#536076}
+.versions div+div{border-top:1px solid #e1e6f0}
+.versions b{font:600 16px 'Segoe UI';font-variant-numeric:tabular-nums;color:#17213a}
+#online{color:var(--blue)}
+.daily{display:flex;align-items:flex-start;gap:12px;margin-top:26px;cursor:pointer;font-weight:600}
+.daily input{width:18px;height:18px;accent-color:var(--blue);margin-top:3px}
+.daily small{display:block;font-weight:400;color:#697184;margin-top:6px;font-size:13px}
+#go:disabled{opacity:.65}
+footer{font-size:13px}
+#msg{margin:8px 0 16px;color:#667085;max-height:90px;overflow:auto;overflow-wrap:anywhere}
