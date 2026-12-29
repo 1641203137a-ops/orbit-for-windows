@@ -20,8 +20,8 @@ sealed partial class Orbit {
     }
     static string Request(string url,bool site){
         string curl=Path.Combine(Environment.SystemDirectory,"curl.exe");
-        string args="-q -s -A Orbit/2.0 --connect-timeout 5 --max-time 10 --max-filesize 8000000 "+
-            (site?"-w %{http_code} -o NUL ":"--fail ")+url;
+        string args="-q -s -A Orbit/2.3 --connect-timeout 5 --max-time 10 --max-filesize 8000000 "+
+            (site?"-w %{http_code}|%{time_starttransfer} -o NUL ":"--fail ")+url;
         var info=new System.Diagnostics.ProcessStartInfo(curl,args){
             UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8};
         using(var process=System.Diagnostics.Process.Start(info)){
@@ -37,10 +37,13 @@ sealed partial class Orbit {
     static string Reach(int id){
         try{
             string result=Request(Sites[id],true);
-            int code;
-            if(!int.TryParse(result,out code))return result;
-            if(code>=200 && code<300)return "网站有响应";
-            if(code>=300 && code<400)return "网站有响应，需跳转";
+            int code; double seconds;
+            var pieces=result.Split('|');
+            if(!int.TryParse(pieces[0],out code))return result;
+            string timing=pieces.Length==2&&double.TryParse(pieces[1],NumberStyles.Float,Inv,out seconds)
+                ?" · "+Math.Round(seconds*1000).ToString(Inv)+" ms":"";
+            if(code>=200 && code<300)return "网站有响应"+timing;
+            if(code>=300 && code<400)return "网站有响应，需跳转"+timing;
             return "访问受限或出错 ("+code+")";
         }catch{return "无法检测，请用浏览器查看";}
     }

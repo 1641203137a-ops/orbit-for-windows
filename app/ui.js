@@ -112,7 +112,7 @@ function drawUpdates(){
  $('#orbitUpdate').textContent=host?'检查并下载':'查看 GitHub';
 }
 function catalog(){
- panel('应用与下载','<p class="explain">网站打不开时，先试「安装与更新」里的本地包。其他客户端使用各自的更新渠道。</p><div class="directory">'+['official','claude','qwen','lib:ollama','lm','regions'].map(k=>'<button data-visit="'+k+'"><span><b>'+apps[k][0]+'</b><small>'+apps[k][2]+'</small></span>'+nextIcon+'</button>').join('')+'</div><section class="updates"><div class="mini"><strong>Orbit 2.2</strong><label id="autoLabel"><input id="automatic" type="checkbox"> 自动更新</label></div><p id="orbitStatus" role="status"></p><p>每天启动时最多检查一次。通过签名验证后，下次打开生效。</p><div class="mini"><button id="orbitUpdate"></button><button id="published">查看发布页 ↗</button></div></section>');
+ panel('应用与下载','<p class="explain">网站打不开时，先试「安装与更新」里的本地包。其他客户端使用各自的更新渠道。</p><div class="directory">'+['official','claude','qwen','lib:ollama','lm','regions'].map(k=>'<button data-visit="'+k+'"><span><b>'+apps[k][0]+'</b><small>'+apps[k][2]+'</small></span>'+nextIcon+'</button>').join('')+'</div><section class="updates"><div class="mini"><strong>Orbit 2.3</strong><label id="autoLabel"><input id="automatic" type="checkbox"> 自动更新</label></div><p id="orbitStatus" role="status"></p><p>每天启动时最多检查一次。通过签名验证后，下次打开生效。</p><div class="mini"><button id="orbitUpdate"></button><button id="published">查看发布页 ↗</button></div></section>');
  box.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>visit(b.dataset.visit));
  $('#automatic').onchange=e=>host?.postMessage(e.target.checked?'orbitOn':'orbitOff');
  $('#published').onclick=()=>visit('release');
@@ -125,6 +125,7 @@ function reportLines(){
  list.push(['OpenAI 公告',results[2]||'检测中'],['Google 公告',results[3]||'检测中']);
  return list;
 }
+let baseline=null;
 function paintHealth(){
  if(!$('#healthList'))return;
  const list=$('#healthList');list.replaceChildren();
@@ -132,15 +133,30 @@ function paintHealth(){
  $('#hardware').textContent='显卡（仅在本机显示） '+(sys.gpu||'未读取')+'。本地模型还需按模型大小检查可用显存。';
  $('#advice').textContent=pending||busy?'正在检查，通常需要几秒…':origin==='未连通'?'下载源暂时不通。请从 U 盘选包，或试 Microsoft Store。':results[0]&&!results[0].startsWith('网站有响应')?'ChatGPT 网页访问异常。先看官方公告，也可以试试其他能打开的网站。':'网站有响应不代表能登录。安装源和聊天服务分别检测。';
  $('#report').disabled=pending||busy||!sys.build;
+ $('#remember').disabled=pending||!results.length;
+ $('#retest').disabled=pending;
+ $('#forget').hidden=!baseline;
+ $('#compare').hidden=!baseline;
+ if(baseline){
+  const short=s=>!s?'检测中':s.replace('网站有响应，需跳转','跳转').replace('网站有响应 · ','').replace('访问受限或出错','受限');
+  $('#compare').textContent='站点　　　　 上次 → 本次（首字节）\n'+['ChatGPT','Gemini','豆包','DeepSeek'].map((name,j)=>{
+    const i=[0,1,4,5][j],a=baseline[i],b=results[i],ok=v=>v?.startsWith('网站有响应');
+    return name+'　'+short(a)+' → '+short(b)+(b&&!ok(a)&&ok(b)?'　已恢复':'');
+  }).join('\n');
+ }
+
 }
 function health(){
  if(!host)return tools(0);
- panel('一键体检','<p class="explain" id="advice"></p><div id="healthList"></div><p id="hardware" class="explain"></p><div class="pair"><button id="report">复制脱敏报告</button><button id="retest">重新检测</button></div><p class="explain">不含 IP、电脑名、用户名、路径、显卡型号或聊天记录。</p>');
+ panel('一键体检','<p class="explain" id="advice"></p><div class="compareBox"><div><button id="remember">记住本次</button><button id="retest">重新检测</button><button id="forget">清除对比</button></div><p id="compare"></p><small>先记住本次，换 Wi-Fi 或热点后重新检测。耗时仅反映网页开始响应的速度，关闭 Orbit 后清空。</small></div><div id="healthList"></div><p id="hardware" class="explain"></p><div class="pair"><button id="report">复制脱敏报告</button><button id="tune">网络优化指南</button></div><p class="explain">不含 IP、电脑名、用户名、路径、显卡型号或聊天记录。</p>');
  $('#report').onclick=()=>{
-  const t=document.createElement('textarea');t.value='Orbit 2.2 · 体检报告\n'+reportLines().map(r=>r.join('　')).join('\n');
+  const t=document.createElement('textarea');t.value='Orbit 2.3 · 体检报告\n'+reportLines().map(r=>r.join('　')).join('\n');
   t.style.cssText='position:absolute;opacity:0;top:0;left:0';box.append(t);t.select();let ok=false;
   try{ok=document.execCommand('copy')}catch{}if(ok){t.remove();$('#feedback').textContent='已复制，检查后可发给同学。'}else{t.style.cssText='width:100%;height:130px';t.select();$('#feedback').textContent='请按 Ctrl+C 手动复制。'}
  };
+ $('#remember').onclick=()=>{baseline=results.slice();paintHealth();$('#compare').textContent='已记住这次结果。换网络后点「重新检测」。'};
+ $('#forget').onclick=()=>{baseline=null;paintHealth()};
+ $('#tune').onclick=()=>{questions(false,false,false,true);Array.from(box.querySelectorAll('#learnTabs button')).find(b=>b.textContent==='网络优化').click()};
  $('#retest').onclick=health;results=[];pending=true;send('network');host.postMessage('system');
  if(!busy)run('check');else healthQueued=op!=='check';
  paintHealth();
@@ -393,11 +409,12 @@ function selfTest(){
  $('#trouble').onclick=()=>tools(0);
 }
 const faq=knowledge.faq;
-function questions(termsOnly=false,starter=false,rescue=false){
+function questions(termsOnly=false,starter=false,rescue=false,cardPage=false){
  const basics=knowledge.basics.map(([topic,title,answer,aliases,tip,source,action])=>['新手',title,answer,action,aliases,tip,topic,source]);
  const issues=knowledge.issues.map(([topic,title,answer,aliases,tip,source,action])=>['排错',title,answer,action,aliases,tip,topic,source]);
- const topics=[...new Set([...basics,...issues].map(r=>r[6]))];
- let selected=starter?topics[0]:'';
+ const cards=knowledge.cards.map(([topic,title,answer,aliases,tip,source,action])=>['卡与网',title,answer,action,aliases,tip,topic,source]);
+ const topics=new Map([...basics,...issues,...cards].map(r=>[r[6],r[0]]));
+ let selected='';
  function helpLinks(key){
   if(!key||key==='none')return '';
   const [url,img]=knowledge.sources[key];
@@ -413,12 +430,12 @@ function questions(termsOnly=false,starter=false,rescue=false){
  const community=slangGroups.flatMap(([group,list])=>list.map(([name,alias,meaning,example])=>['AI 黑话',name,meaning,null,alias,example,group]));
  const priority=['跑付','台子','日抛','接码平台'];
  community.sort((a,b)=>(priority.includes(a[1])?0:1)-(priority.includes(b[1])?0:1));
- const rows=[...faq,...basics,...issues,...community,...termRows];
+ const rows=[...faq,...basics,...issues,...cards,...community,...termRows];
  const groups=['所有术语',...slangGroups.map(g=>g[0]),'AI 基础'];
- const filters=['全部','新手','排错','AI 黑话','入门','故障','会员','进阶'];let category=rescue?'排错':starter?'新手':termsOnly?'AI 黑话':'全部';
- panel(starter?'新手必看':rescue?'报错急救与常见问题':'常见问题与 AI 黑话','<input class="input" id="searchFaq" type="search" aria-label="搜索问题" maxlength="600" placeholder="粘贴报错原文，或搜「养号」「GPT 重连」「反重力汉化」"><div id="filters">'+filters.map((n,i)=>'<button aria-pressed="'+(n===category)+'">'+n+'</button>').join('')+'</div><div id="learnTabs" class="choose">'+topics.map((t,i)=>'<button data-section="'+(i<4?'新手':'排错')+'">'+t+'</button>').join('')+'</div><div class="lexbar"><div id="found" role="status"></div><button id="allFAQ">全部问答 →</button><select id="lexGroup" aria-label="按术语分类">'+groups.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></div><div id="answers"></div>');
+ const filters=['全部','新手','排错','AI 黑话','入门','故障','会员','进阶','卡与网'];let category=cardPage?'卡与网':rescue?'排错':starter?'新手':termsOnly?'AI 黑话':'全部';
+ panel(cardPage?'手机卡与网络':starter?'新手必看':rescue?'报错急救与常见问题':'常见问题与 AI 黑话','<input class="input" id="searchFaq" type="search" aria-label="搜索问题" maxlength="600" placeholder="粘贴报错原文，或搜「养号」「GPT 重连」「反重力汉化」"><div id="filters">'+filters.map((n,i)=>'<button aria-pressed="'+(n===category)+'">'+n+'</button>').join('')+'</div><div id="learnTabs" class="choose">'+Array.from(topics,([t,section])=>'<button data-section="'+section+'">'+t+'</button>').join('')+'</div><div class="lexbar"><div id="found" role="status"></div><button id="allFAQ">全部问答 →</button><select id="lexGroup" aria-label="按术语分类">'+groups.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></div><div id="answers"></div>');
  function update(){
-  const q=$('#searchFaq').value.toLowerCase().trim().replace('装不上','安装失败').replace('充值','开会员').replace('招行电话','招商银行电话').replace(/(是什么意思|是啥意思|啥意思|是什么|是啥|什么意思|怎么用|[？?])+$/g,'').replace(/^什么是/,'');
+  const q=$('#searchFaq').value.toLowerCase().trim().replace('装不上','安装失败').replace('招行电话','招商银行电话').replace(/(是什么意思|是啥意思|啥意思|是什么|是啥|什么意思|怎么用|[？?])+$/g,'').replace(/^什么是/,'');
   const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_.,?!'’”“「」…:。！？，、()（）【】\[\]。-]+/g,'');
   const key=norm(q).replace(/reconnecting[1-9]\/5/g,'reconnecting1/5'),parts=q.split(/\s+/).map(norm);
   const chooser=$('#lexGroup');chooser.hidden=category!=='AI 黑话';
@@ -433,6 +450,7 @@ function questions(termsOnly=false,starter=false,rescue=false){
   function rank([cat,title,text,route,aliases='',tip='']){
     if(!key)return 1;
     if(norm(title)===key)return 6;
+    if(cat==='卡与网'&&aliases.split(' ').some(a=>norm(a)===key))return 5.9;
     if(cat==='排错'){
      const longest=Math.max(0,...aliases.split(' ').map(norm).filter(a=>a.length>=5&&key.includes(a)).map(a=>a.length));
      if(longest)return 5.5+Math.min(longest,100)/1000;
@@ -442,8 +460,9 @@ function questions(termsOnly=false,starter=false,rescue=false){
     if(norm(aliases).includes(key))return 3;
     return parts.every(w=>norm([cat,title,aliases,text,tip].join(' ')).includes(w))?1:0;
   }
-  const showTopics=['新手','排错'].includes(category)&&!key;
-  const active=key&&['新手','排错'].includes(category)?'全部':category;
+  $('#searchFaq').placeholder=category==='卡与网'?'搜 VOXI、A1、Three、卡网、F2A 或「优化网络」':'粘贴报错，或搜「养号」「重连」「反重力汉化」';
+  const showTopics=['新手','排错','卡与网'].includes(category)&&!key;
+  const active=key&&['新手','排错','卡与网'].includes(category)?'全部':category;
   box.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===active)));
   $('#learnTabs').hidden=!showTopics;
   $('#allFAQ').hidden=!showTopics;
@@ -458,7 +477,7 @@ function questions(termsOnly=false,starter=false,rescue=false){
   let matching=pool.filter(r=>rank(r)).sort((a,b)=>rank(b)-rank(a));
   const phrase=key&&(!matching.length||rank(matching[0])<4)?pool.filter(mentioned):[];
   if(phrase.length)matching=[...new Set([...phrase,...matching])];
-  $('#found').textContent=showTopics?(category==='排错'?'本机搜索 · 请勿粘贴密码或验证码':'可离线阅读 · 点开问题看步骤'):phrase.length?'识别到 '+phrase.length+' 个术语':matching.length+' 条'+(category==='AI 黑话'?'术语':'结果');
+  $('#found').textContent=showTopics?(category==='排错'?'本机搜索 · 请勿粘贴密码或验证码':category==='卡与网'?'不保证免核验、长期漫游或收码':'可离线阅读 · 点开问题看步骤'):phrase.length?'识别到 '+phrase.length+' 个术语':matching.length+' 条'+(category==='AI 黑话'?'术语':'结果');
   $('#answers').innerHTML=matching.map(([cat,title,answer,route,aliases,tip,topic,source])=>'<details><summary><span>'+title+(topic&&!showTopics?'<small class="lexTag">'+topic+'</small>':'')+'</span>'+icon('m6 9 6 6 6-6')+'</summary><p>'+answer+'</p>'+(tip?'<p class="tip">'+tip+'</p>':'')+(route&&(host||!['install','shortcut','remind'].includes(route))?'<button data-route="'+route+'">'+routes[route][0]+' →</button>':'')+helpLinks(source)+'</details>').join('')||'<p>没搜到，试试更短的词，或者选“全部”。</p>';
   if(showTopics)box.querySelectorAll('#answers details').forEach(el=>el.ontoggle=()=>{if(el.open){box.querySelectorAll('#answers details[open]').forEach(other=>{if(other!==el)other.open=false});requestAnimationFrame(()=>{if(el.isConnected&&el.open)$('#answers').scrollTop+=el.getBoundingClientRect().top-$('#answers').getBoundingClientRect().top})}});
   box.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>openWeb('learn:'+b.dataset.help,knowledge.sources[b.dataset.help][0]));
@@ -475,11 +494,12 @@ function questions(termsOnly=false,starter=false,rescue=false){
  $('#allFAQ').onclick=()=>$('#filters button').click();
  $('#lexGroup').onchange=update;
  $('#searchFaq').oninput=update;
- box.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{category=b.textContent;if(['排错','新手'].includes(category))$('#searchFaq').value='';$('#lexGroup').value='0';box.querySelectorAll('#filters button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));update()});
+ box.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{category=b.textContent;if(['排错','新手','卡与网'].includes(category))$('#searchFaq').value='';$('#lexGroup').value='0';box.querySelectorAll('#filters button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));update()});
  update();
 }
-$('.fast').insertAdjacentHTML('afterend','<div class="assist"><button id="starter">新手必看</button><button id="quiz">测降智</button><button id="faq">报错急救</button><button id="terms">AI 黑话</button></div>');
+$('.fast').insertAdjacentHTML('afterend','<div class="assist"><button id="starter">新手必看</button><button id="cards">手机卡与网络</button><button id="quiz">测降智</button><button id="faq">报错急救</button><button id="terms">AI 黑话</button></div>');
 $('#starter').onclick=()=>questions(false,true);
+$('#cards').onclick=()=>questions(false,false,false,true);
 $('#quiz').onclick=selfTest;$('#faq').onclick=()=>questions(false,false,true);$('#terms').onclick=()=>questions(true);
 
 

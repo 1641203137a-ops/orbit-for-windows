@@ -1,4 +1,4 @@
-# Orbit 2.2 · Windows x64
+# Orbit 2.3 · Windows x64
 
 面向 Windows 10 2004 及以上 x64 的便携助手。打开时检查本机安装状态，并按下方规则查询 Orbit 更新。桌面版指内含 Codex 的 ChatGPT 应用，不安装 Codex CLI。已有客户端通过自身更新机制获取新版，受网络和设备策略影响。Orbit 不创建启动项。若曾用旧版开启每日检查，请先在旧版关闭。其他应用提供网页或官方下载入口。
 
@@ -25,25 +25,25 @@ Windows Authenticode 目前未签名。已于 2026-12-29 向 SignPath Foundation
 
 ## 维护与发布
 
-- 新手必看的四类问答在 knowledge/basics.json，排错问答在 knowledge/issues.json。无外链时来源填 none。字段依次为分类、问题、正文、搜索词、提示、官方来源代号和可选的站内动作。官方链接和静态二维码在 app/help-links.json，桌面端只允许打开 desktop/Manager.cs 登记的链接。
+- 新手必看的四类问答在 knowledge/basics.json，排错问答在 knowledge/issues.json，手机卡、发卡网与网络优化在 knowledge/cards.json。两次网络对比仅临时保存在当前窗口，网站耗时为首字节时间。无外链时来源填 none。字段依次为分类、问题、正文、搜索词、提示、官方来源代号和可选的站内动作。官方链接和静态二维码在 app/help-links.json，桌面端只允许打开 desktop/Manager.cs 登记的链接。
 - 在 knowledge/faq.json 编辑常见问题，在 terms.json 修改基础术语，在 slang.json 修改分组黑话。沿用相邻条目的格式，只填写纯文本。
 - 每次执行 node pack.mjs 都会检查数据并内嵌到程序。当前版本需重新构建发布后用户才能收到知识库变更，断网也能阅读。
 - 修改版本时同步检查 desktop/Orbit.cs、desktop/app.manifest 和界面版本。推送后从 Actions 下载对应提交的 Orbit.exe 和 SHA256SUMS。在干净系统测试首次安装、同版本跳过、本地安装及升级。
 
 ## Orbit 自动更新
 
-2.0 及之前版本需手动换成 2.2 一次。打开「更多应用」可关闭自动检查或手动检查并下载。设置按 Windows 用户共享。成功查询后 24 小时内跳过自动查询，失败可在下次启动重试。没有后台常驻进程。断网时继续用当前版本。
+2.0 及之前版本需手动换成 2.3 一次。打开「更多应用」可关闭自动检查或手动检查并下载。设置按 Windows 用户共享。成功查询后 24 小时内跳过自动查询，失败可在下次启动重试。没有后台常驻进程。断网时继续用当前版本。
 
 更新只接受 1641203137a-ops/orbit-for-windows 最新正式 Release 中的 Orbit.exe 和 Orbit.exe.sig。校验 RSA-SHA256 更新签名、程序集名称及版本。签名绑定版本和文件摘要。缓存位于 %LOCALAPPDATA%\Orbit\updates-v1。启动器在每次启动前重新验签，优先运行较新版本。关闭检查不会删除或降级已下载的版本。保留原始 EXE 和同目录离线包。启动未确认的新版在 60 秒后再次启动时会跳过，优先使用上一个可验证的版本。关闭 Orbit 后可将 updates-v1 目录改名以重置缓存和偏好。
 
 ## 发布维护者操作
 
-1. 在 desktop/Orbit.cs 和 desktop/app.manifest 设置四段版本号，例如 2.2.1.0。同步更新界面版本。按上面的构建流程生成公开版 Orbit.exe。私有素材不进入公开构建。
+1. 在 desktop/Orbit.cs 和 desktop/app.manifest 设置四段版本号，例如 2.3.1.0。同步更新界面版本。按上面的构建流程生成公开版 Orbit.exe。私有素材不进入公开构建。
 2. 从已审核的构建取得最终 EXE。若使用 SignPath，先完成 Windows 签名，再在原维护者的 Windows 账户下对最终文件执行以下命令。
 
        ./Sign-Release.ps1 -File ./Orbit.exe
 
-3. 在 GitHub Releases 选择对应提交，标签用 v2.2.1，上传三个单独的文件 Orbit.exe、Orbit.exe.sig、SHA256SUMS。检查无误后设为最新正式版。仅上传 ZIP、仅推送源码或发布预览版不会触发更新。
+3. 在 GitHub Releases 选择对应提交，标签用 v2.3.1，上传三个单独的文件 Orbit.exe、Orbit.exe.sig、SHA256SUMS。检查无误后设为最新正式版。仅上传 ZIP、仅推送源码或发布预览版不会触发更新。
 4. 用上一版在「更多应用」手动检查并下载，关闭后重新打开确认版本。若发现问题，发布更高版本的修复包。客户端拒绝降级。
 
 更新公钥随程序分发。维护者的更新签名私钥存放在 %LOCALAPPDATA%\OrbitPublisher\release.dpapi，受当前 Windows 用户 DPAPI 保护。不得提交、上传或发送。重装系统或迁移账户前需单独安排受保护的密钥迁移，单拷这份文件不足以保证能恢复。丢失密钥后旧程序无法自动信任新密钥，需手动更换启动器。更新签名与 Windows Authenticode 分开。

@@ -23,13 +23,14 @@ for(const [title,rows] of knowledge.slangGroups){
 knowledge.basics=load("basics");
 knowledge.sources=JSON.parse(read("app/help-links.json"));
 knowledge.issues=load("issues");
-for(const row of [...knowledge.basics,...knowledge.issues]){
+knowledge.cards=load("cards");
+for(const row of [...knowledge.basics,...knowledge.issues,...knowledge.cards]){
  const [topic,title,answer,aliases,tip,source,action]=row;
  if(row.length<6||row.length>7||row.some(t=>typeof t!=="string"||!t.trim()||/[<>"]/.test(t))||
     (source!=="none"&&!Object.hasOwn(knowledge.sources,source))||!/^[a-z]+$/.test(source)||!["ip","quiz","remind","network",undefined].includes(action))throw Error("新手教程错误 "+title);
  if(source==="none")continue;
  const [url,img]=knowledge.sources[source];
- if(!/^https:\/\/(support\.google\.com|help\.openai\.com|antigravity\.google)\//.test(url)||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(img)||!read("desktop/Manager.cs").includes('case "learn:'+source+'":OpenOfficial("'+url+'")'))throw Error("核对官方入口 "+title);
+ if(!/^https:\/\/(support\.google\.com|help\.openai\.com|antigravity\.google|www\.voxi\.co\.uk|www\.a1\.hr|(?:help|www)\.giffgaff\.com|www\.three\.co\.uk|support\.microsoft\.com)\//.test(url)||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(img)||!read("desktop/Manager.cs").includes('case "learn:'+source+'":OpenOfficial("'+url+'")'))throw Error("核对官方入口 "+title);
 }
 const js="const knowledge="+JSON.stringify(knowledge)+";\n"+read("app/ui.js");
 new Script(js);

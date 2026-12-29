@@ -128,6 +128,15 @@ sealed partial class Orbit {
                 case "learn:antifaq":OpenOfficial("https://antigravity.google/docs/faq/");return true;
                 case "learn:antilanguage":OpenOfficial("https://antigravity.google/docs/settings/");return true;
                 case "learn:incognito":OpenOfficial("https://support.google.com/chrome/answer/95464?hl=zh-Hans");return true;
+                case "learn:voxia":OpenOfficial("https://www.voxi.co.uk/activate/activate-free-sim?cid=indirect-sim");return true;
+                case "learn:voxit":OpenOfficial("https://www.voxi.co.uk/terms-conditions");return true;
+                case "learn:aone":OpenOfficial("https://www.a1.hr/tourist-offer/en");return true;
+                case "learn:ggkeep":OpenOfficial("https://help.giffgaff.com/en/articles/242797-understanding-why-your-number-has-been-deactivated");return true;
+                case "learn:ggterms":OpenOfficial("https://www.giffgaff.com/terms");return true;
+                case "learn:threeprice":OpenOfficial("https://www.three.co.uk/content/dam/threedigital/terms-and-conditions/price-guides/latest-price-guides/newpaygplans-priceguide-29102026.pdf");return true;
+                case "learn:threekeep":OpenOfficial("https://www.three.co.uk/support/pay-as-you-go.html");return true;
+                case "learn:opphone":OpenOfficial("https://help.openai.com/en/articles/8983040");return true;
+                case "learn:netwin":OpenOfficial("https://support.microsoft.com/zh-cn/windows/experience/connectivity-networking/fix-wi-fi-connection-issues-in-windows");return true;
                 case "regions":OpenOfficial("https://help.openai.com/en/articles/7947663");return true;
             }
         }catch{Tell(new{cancelled=true});}
