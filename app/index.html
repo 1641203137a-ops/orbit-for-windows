@@ -1,13 +1,38 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Orbit · Codex 更新助手</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Orbit · AI 助手</title>
+
 <style>{{css}}</style>
-<header>Orbit <span>Codex 更新助手</span><div>
-<button data-win="minimize">最小化</button><button data-win="maximize">切换大小</button><button data-win="close">关闭</button>
-</div></header>
-<main class="layout"><div id="steps"></div><div id="stage"></div><footer></footer></main>
-<dialog id="sheet"></dialog>
+<script>if(window.chrome?.webview)document.documentElement.classList.add("desktop");</script>
+</head>
+<body>
+<div id="app">
+  <aside class="cover"><div class="copy"><b>Orbit</b><p>WINDOWS　/　2.0</p><h2>先装好，<br>再开始。</h2><p>官网打不开？<br>把官方安装包和 Orbit 放在一起，<br>即可从本机安装。</p></div></aside>
+  <header class="chrome">
+    <div class="actions">
+      <button type="button" data-win="minimize" aria-label="最小化" title="最小化"><svg viewBox="0 0 16 16"><path d="M2.5 8.5h11"/></svg></button>
+      <button type="button" data-win="maximize" aria-label="最大化" title="最大化"><svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1"/></svg></button>
+      <button type="button" data-win="close" aria-label="关闭" title="关闭"><svg viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <div class="layout">
+      <nav aria-label="安装步骤" id="steps"></nav>
+      <div id="stage"></div>
+      <footer>
+        <div class="account" id="account"></div>
+        <button type="button" class="footer-link" data-act="help"><i data-icon="help"></i>使用帮助</button>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<dialog id="sheet" aria-labelledby="dialogTitle"></dialog>
 <script>{{js}}</script>
+</body>
 </html>

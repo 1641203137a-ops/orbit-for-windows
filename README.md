@@ -1,27 +1,21 @@
-# Orbit for Windows
+# Orbit 2.0 · Windows x64
 
-Orbit 是一个独立开发的 Codex 桌面版安装与更新工具，与 OpenAI 和 Microsoft 无隶属关系。这个版本使用纯文字界面。仓库不分发 Codex 本体。
+面向 Windows 10 2004 及以上 x64 的便携助手。首次打开检查本机安装状态。桌面版指内含 Codex 的 ChatGPT 应用，不安装 Codex CLI。已有客户端通过自身更新机制获取新版，受网络和设备策略影响。Orbit 不创建启动项。若曾用旧版开启每日检查，请先在旧版关闭。其他应用提供网页或官方下载入口。
 
-## 使用
+将官方 ChatGPT-x64.msix 与 Orbit.exe 放在同一文件夹。未安装时点首页大按钮。已安装时在「安装与更新」中选择本地包或从官方源更新。Orbit 使用当前用户的 Add-AppxPackage，核验签名、应用身份、架构和版本，拒绝降级。Windows 许可、信任链或设备策略可能阻止安装。登录、联网功能和自动更新仍需相关服务可用。管理员整机部署另见 https://learn.chatgpt.com/docs/enterprise/windows-deployment 。
 
-Windows x64 需要 .NET Framework、Edge WebView2、Windows PowerShell 5.1 和支持延迟注册的 AppX 模块。运行 Orbit.exe 会查询官方版本。未安装时点击下载安装，已安装时可以手动更新，也可以勾选每日自动更新。
+## 本机构建
 
-开启后请保持 EXE 位置不变。当前用户登录时，Orbit-Codex-Daily.lnk 启动后台检查。每天本地时间中午 12 点检查，错过后补查，失败约一小时后重试。仅自动更新已安装的 Codex。下载可能消耗数百 MB 流量。使用中的应用可能需要完全退出再打开。其他版本 Orbit 若已管理该启动项，请先在原版本关闭自动更新。
-
-关闭自动更新会移除启动项。卸载时关闭该选项，等待后台进程退出后删除 EXE。此操作不影响 Codex 自带的更新机制。
-
-## 网络与本地数据
-
-直接向 persistent.oaistatic.com 查询和下载官方 x64 MSIX。核对签名有效性、应用身份、发布者、架构和版本后交由 Windows 安装。系统代理和证书校验可能产生额外网络请求。没有 Orbit 账号、私有更新服务器或使用统计。后台检查结果写入 %LOCALAPPDATA%\Orbit\last-auto.json。Orbit 本身不会自更新。
-
-## 构建
-
-在 Windows x64 上使用 Node.js 24 和 PowerShell 7。构建脚本从 NuGet 获取固定版本 Microsoft WebView2 SDK，校验 SHA256 后在本地编译。第三方 SDK 的许可与声明嵌入生成文件。
+在 Windows x64 安装 Node.js，使用 PowerShell 在项目根目录运行
 
     node pack.mjs
     ./desktop/build.ps1 -Html Orbit.html -Out Orbit.exe
 
-GitHub Actions 生成 Orbit.exe 和 SHA256SUMS，仅保存为构建产物。发布前请在干净系统上测试首次安装、已有版本升级及退出后台检查。
+首次构建会从 NuGet 下载指定版本 WebView2 SDK 并验证压缩包。使用 .NET Framework 编译器。完整界面需要 WebView2 Runtime，缺失可使用 Orbit.exe --basic 简易安装。--local 只读本机，--check 查询官方源，--verify 只验证同目录 MSIX。结果写至 %LOCALAPPDATA%/Orbit/last-模式名.json。
+
+## 隐私与签名
+
+没有自建后端。更新、下载和体检按操作连接相应厂商、公告服务及官方安装源，Orbit 版本检查使用 GitHub API。公网 IP 检测由用户单独触发并访问 api64.ipify.org。网站能看到连接地址。续费日期保存在本机。体检报告由用户自行复制分享。付款在第三方官方页面完成，Orbit 不代收款。服务地区以厂商说明为准。
 
 ## Code signing policy
 
@@ -29,8 +23,11 @@ GitHub Actions 生成 Orbit.exe 和 SHA256SUMS，仅保存为构建产物。发�
 
 团队角色：作者（Authors）、审核者（Reviewers）、批准者（Approvers）均为维护者本人（GitHub：1641203137a-ops）。
 
-隐私：Orbit 不收集、不上传任何用户数据，没有账号、统计或遥测；仅按用户操作向 persistent.oaistatic.com 查询和下载官方版本，后台检查结果只写入本机 %LOCALAPPDATA%\Orbit\last-auto.json。
+## 维护与发布
 
-## 许可
+- 在 knowledge/faq.json 编辑常见问题，在 terms.json 修改基础术语，在 slang.json 修改分组黑话。沿用相邻条目的格式，只填写纯文本。
+- 每次执行 node pack.mjs 都会检查数据并内嵌到程序。当前版本需重新构建发布后用户才能收到知识库变更，断网也能阅读。
+- 修改版本时同步检查 desktop/Orbit.cs、desktop/app.manifest 和界面版本。推送后从 Actions 下载对应提交的 Orbit.exe 和 SHA256SUMS。在干净系统测试首次安装、同版本跳过、本地安装及升级。
+- 确认后在原仓库 Releases 选择已测试的提交创建版本，附上这两个文件，标注是否已签名。保留旧版本供回退。Orbit 仅手动查询新版本，不自动替换自身。
 
-仓库代码采用 MIT 许可。第三方依赖和下载的应用遵循各自的许可。
+代码按 MIT 许可发布。公开仓库不包含私人插画、品牌图标和第三方安装包。

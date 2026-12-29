@@ -6,11 +6,12 @@ using System.Windows.Forms;
 using System.Threading.Tasks;
 
 static class Updater {
-    public static int Run(string mode, Action<string> send) {
+    public static int Run(string mode, Action<string> send,string path="") {
         try {
             var ps = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
               "-NoLogo -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding=[Text.Encoding]::UTF8; [Console]::InputEncoding=[Text.Encoding]::UTF8; & ([scriptblock]::Create([Console]::In.ReadToEnd()))\"");
             ps.EnvironmentVariables["PSModulePath"]=Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\Modules");
+            ps.EnvironmentVariables["ORBIT_PATH"]=path;
             ps.EnvironmentVariables["ORBIT_MODE"]=mode;
             ps.EnvironmentVariables["ORBIT_EXE"]=Application.ExecutablePath;
             ps.UseShellExecute=false; ps.CreateNoWindow=true;
@@ -34,44 +35,24 @@ static class Updater {
             return 1;
         }
     }
-    public static void Watch() {
-        bool first;
-        using(var single=new System.Threading.Mutex(true,@"Local\OrbitCodexDaily1",out first)){
-            if(!first)return;
-            string shortcut=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Orbit-Codex-Daily.lnk");
-            string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Orbit");
-            Directory.CreateDirectory(dir);
-            string log=Path.Combine(dir,"last-auto.json");
-            DateTime retry=DateTime.MinValue;
-            while(File.Exists(shortcut)){
-                var due=DateTime.Today.AddHours(12);
-                if(DateTime.Now<due)due=due.AddDays(-1);
-                if(DateTime.Now>=retry && (!File.Exists(log)||File.GetLastWriteTime(log)<due || File.ReadAllText(log).Contains("\"state\":\"error\"") || File.ReadAllText(log).Contains("\"state\":\"busy\""))){
-                    retry=DateTime.Now.AddHours(1);
-                    Background("auto");
-                }
-                System.Threading.Thread.Sleep(10000);
-            }
-        }
-    }
     public static int Background(string mode) {
         string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Orbit");
         Directory.CreateDirectory(dir);
         string log=Path.Combine(dir,"last-"+mode+".json");
-        return Run(mode,delegate(string line){File.WriteAllText(log,line,Encoding.UTF8);});
+        return Run(mode,delegate(string line){File.WriteAllText(log,line,Encoding.UTF8);},mode=="verify"?Packages.Nearby():"");
     }
 }
 sealed partial class Orbit {
-    bool busy;
-    async void Execute(string mode) {
-        if(busy)return;
-        busy=true;
+    bool busy,writing;
+    async void Execute(string mode,string path="") {
+        if(busy){Tell(new{wait=true});return;}
+        busy=true;writing=mode=="install"||mode=="offline"||mode=="export";string result=null;
         try{
             await Task.Run(()=>Updater.Run(mode,delegate(string line){
+                if(!line.Contains("\"state\":\"busy\"")){result=line;return;}
                 if(!closing && !IsDisposed) BeginInvoke((Action)(()=>{if(!closing && page!=null)page.PostWebMessageAsJson(line);}));
-            }));
-        }finally{busy=false;}
+            },path));
+        }finally{busy=false;writing=false;}
+        if(result!=null && !closing && !IsDisposed && page!=null)page.PostWebMessageAsJson(result);
     }
 }
-
-

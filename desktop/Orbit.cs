@@ -11,7 +11,7 @@ using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("Orbit")]
 [assembly: AssemblyProduct("Orbit")]
 [assembly: AssemblyDescription("Orbit · Codex 更新助手")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
 
 static class App {
     internal static byte[] Asset(string name) {
@@ -52,8 +52,8 @@ static class App {
 
     [STAThread]
     static void Main(string[] args) {
-        if(args.Length==1 && args[0]=="--watch"){try{Updater.Watch();}catch{Environment.ExitCode=1;}return;}
-        if(args.Length==1 && (args[0]=="--auto" || args[0]=="--check" || args[0]=="--enable" || args[0]=="--disable")){
+        if(args.Length==1 && args[0]=="--basic"){Application.EnableVisualStyles();Packages.Basic();return;}
+        if(args.Length==1 && (args[0]=="--check" || args[0]=="--verify" || args[0]=="--local")){
             Environment.ExitCode=Updater.Background(args[0].Substring(2)); return;
         }
         AppDomain.CurrentDomain.AssemblyResolve += delegate(object sender, ResolveEventArgs e) {
@@ -85,8 +85,7 @@ static class App {
         File.AppendAllText("probe.log", ex.ToString()+"\r\n");
         Environment.ExitCode = 1;
 #else
-        MessageBox.Show("无法打开 Orbit。请确认电脑上有 Microsoft Edge WebView2 运行时。\r\n\r\n" + ex.Message,
-            "Orbit", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        Packages.Basic();
 #endif
     }
 }
@@ -115,7 +114,7 @@ sealed partial class Orbit : Form {
         BackColor = paper;
         AutoScaleMode = AutoScaleMode.None;
         StartPosition = FormStartPosition.Manual;
-        ShowIcon = false;
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         var area = Screen.PrimaryScreen.WorkingArea;
         Location = area.Location;
         dpi = GetDpiForWindow(Handle);
@@ -129,7 +128,7 @@ sealed partial class Orbit : Form {
         DwmExtendFrameIntoClientArea(Handle, ref shadow);
 #if PROBE
         ShowInTaskbar = false; Opacity = 0;
-        
+
 #endif
     }
 
@@ -280,10 +279,61 @@ sealed partial class Orbit : Form {
         if (action == null) return;
         BeginInvoke((Action)(() => HandleAction(action)));
     }
+    void OpenOfficial(string url) {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url){UseShellExecute=true}); }
+        catch(Exception){MessageBox.Show("无法打开浏览器，请用手机扫描官方链接。","Orbit");}
+    }
     void HandleAction(string action) {
         if (IsDisposed || closing) return;
+        if(action.StartsWith("tool:",StringComparison.Ordinal)){ToolsAction(action);return;}
+        if(Extra(action))return;
         switch (action) {
-            case "check": case "install": case "enable": case "disable": Execute(action); break;
+            case "check": case "install": Execute(action); break;
+            case "chat": OpenOfficial("https://chatgpt.com/");break;
+            case "gem": OpenOfficial("https://gemini.google.com/");break;
+            case "lib:gpts": OpenOfficial("https://chatgpt.com/gpts"); break;
+            case "lib:gems": OpenOfficial("https://gemini.google.com/gems/view"); break;
+            case "lib:note": OpenOfficial("https://notebooklm.google.com/"); break;
+            case "lib:slides": OpenOfficial("https://www.canva.com/create/presentations/"); break;
+            case "lib:image": OpenOfficial("https://chatgpt.com/images/"); break;
+            case "lib:translate": OpenOfficial("https://translate.google.com/?op=docs"); break;
+            case "lib:codex": OpenOfficial("https://github.com/openai/plugins"); break;
+            case "lib:claude": OpenOfficial("https://github.com/anthropics/skills"); break;
+            case "lib:directory": OpenOfficial("https://www.skills.sh/"); break;
+            case "lib:sheets": OpenOfficial("https://github.com/anthropics/skills/tree/main/skills/xlsx"); break;
+            case "lib:scan": OpenOfficial("https://github.com/anthropics/skills/tree/main/skills/pdf"); break;
+            case "lib:deck": OpenOfficial("https://github.com/anthropics/skills/tree/main/skills/pptx"); break;
+            case "lib:cmb": OpenOfficial("https://www.cmbchina.com/CustomerService"); break;
+            case "lib:map": OpenOfficial("https://m.cmbchina.com/"); break;
+            case "lib:card": OpenOfficial("https://market.cmbchina.com/MPage/online/240708104147586/ofwf.html"); break;
+            case "lib:credit": OpenOfficial("https://cc.cmbchina.com/cusservice"); break;
+            case "lib:openai": OpenOfficial("https://help.openai.com/"); break;
+            case "lib:one": OpenOfficial("https://support.google.com/googleone/gethelp"); break;
+            case "lib:applehelp": OpenOfficial("https://support.apple.com/zh-cn/billing"); break;
+            case "lib:playhelp": OpenOfficial("https://play.google.com/store/account/subscriptions"); break;
+            case "lib:ali": OpenOfficial("https://www.aliyun.com/product/swas"); break;
+            case "lib:tencent": OpenOfficial("https://cloud.tencent.com/product/lighthouse"); break;
+            case "lib:gpu": OpenOfficial("https://www.aliyun.com/product/egs"); break;
+            case "lib:spaces": OpenOfficial("https://huggingface.co/docs/hub/spaces-overview"); break;
+            case "lib:az": OpenOfficial("https://learn.microsoft.com/zh-cn/azure/virtual-machines/linux/quick-create-portal"); break;
+            case "lib:gce": OpenOfficial("https://docs.cloud.google.com/compute/docs/instances/create-start-instance"); break;
+            case "lib:oai": OpenOfficial("https://developers.openai.com/api/docs/quickstart/"); break;
+            case "lib:gai": OpenOfficial("https://ai.google.dev/gemini-api/docs/quickstart"); break;
+            case "lib:ollama": OpenOfficial("https://ollama.com/download/windows"); break;
+            case "lib:models": OpenOfficial("https://huggingface.co/models"); break;
+            case "guide:gweb": OpenOfficial("https://chatgpt.com/pricing/"); break;
+            case "guide:mweb": OpenOfficial("https://one.google.com/about/google-ai-plans/"); break;
+            case "guide:gand": OpenOfficial("https://play.google.com/store/apps/details?id=com.openai.chatgpt"); break;
+            case "guide:mand": OpenOfficial("https://play.google.com/store/apps/details?id=com.google.android.apps.bard"); break;
+            case "guide:gios": OpenOfficial("https://apps.apple.com/app/id6448311069"); break;
+            case "guide:mios": OpenOfficial("https://apps.apple.com/app/id1451784328"); break;
+            case "guide:play": OpenOfficial("https://support.google.com/googleplay/answer/4646404?hl=zh-Hans"); break;
+            case "guide:apple": OpenOfficial("https://support.apple.com/zh-cn/118242"); break;
+            case "guide:bank": OpenOfficial("https://market.cmbchina.com/MPage/online/240708104147586/ofwf.html"); break;
+            case "guide:a1": OpenOfficial("https://www.a1.hr/tourist-offer/en"); break;
+            case "guide:subs": OpenOfficial("https://play.google.com/store/account/subscriptions"); break;
+            case "guide:isubs": OpenOfficial("https://apps.apple.com/account/subscriptions"); break;
+            case "guide:balance": OpenOfficial("https://support.apple.com/zh-cn/118245"); break;
             case "minimize": WindowState = FormWindowState.Minimized; break;
             case "maximize": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
             case "close": Close(); break;
@@ -325,6 +375,7 @@ sealed partial class Orbit : Form {
     },{once:true});";
 
     protected override async void OnFormClosing(FormClosingEventArgs e) {
+        if(writing && e.CloseReason==CloseReason.UserClosing && !closing){e.Cancel=true;WindowState=FormWindowState.Minimized;return;}
         base.OnFormClosing(e);
         if (closing || controller == null || exited) return;
         closing = true;
@@ -358,9 +409,3 @@ sealed partial class Orbit : Form {
     }
 #endif
 }
-
-
-
-
-
-

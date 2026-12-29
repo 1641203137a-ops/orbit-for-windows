@@ -32,8 +32,7 @@ try {
     )
     if ($Icon) { $options += "/win32icon:$iconFile" }
     if ($Probe) { $options += '/define:PROBE' }
-    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @options Orbit.cs Updater.cs '/resource:Update.ps1,Update.ps1'
+    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @options Orbit.cs Updater.cs Tools.cs Manager.cs /r:System.Management.dll /r:Microsoft.VisualBasic.dll '/r:System.Web.Extensions.dll' '/resource:Update.ps1,Update.ps1'
     if ($LASTEXITCODE) {throw 'Build failed.'}
     Get-Item -LiteralPath $target | Select-Object FullName,Length
 } finally {Pop-Location}
-

@@ -14,3 +14,9 @@
 !desktop/app.manifest
 !.github/workflows/build.yml
 /desktop/package/
+
+!desktop/Manager.cs
+!desktop/Tools.cs
+!knowledge/faq.json
+!knowledge/terms.json
+!knowledge/slang.json
