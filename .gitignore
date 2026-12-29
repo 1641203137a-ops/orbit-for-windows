@@ -20,3 +20,7 @@
 !knowledge/faq.json
 !knowledge/terms.json
 !knowledge/slang.json
+
+!desktop/SelfUpdate.cs
+!desktop/release.pub
+!Sign-Release.ps1

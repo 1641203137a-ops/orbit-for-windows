@@ -27,7 +27,7 @@ home.innerHTML='<section class="view in"><h1>今天想用什么 AI？</h1><p cla
  '<div class="webTitle">网页版</div><div class="webApps">'+webButtons+'</div></section>';
 $('footer').innerHTML='<button id="health">'+pulse+'一键体检</button><button id="pay">'+icon('M3 5h18v14H3zM3 10h18M7 15h3')+'会员指南</button>';
 home.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>visit(b.dataset.site));
-let local='',installedState='',origin='未检测',clock='未核对',latest='',sys={},busy=false,op='',currentMessage='',operationStatus='',autoLaunch=false,orbitVersion='检查 Orbit 新版',fresh=false,healthQueued=false;
+let local='',installedState='',origin='未检测',clock='未核对',latest='',sys={},busy=false,op='',currentMessage='',operationStatus='',autoLaunch=false,orbitVersion='检查 Orbit 新版',checking=false,enabled=true,healthQueued=false;
 const capable=()=>!sys.arch || (sys.arch==='AMD64'&&sys.build>=19041);
 const healthy=()=>local&&installedState==='正常';
 function face(){
@@ -87,7 +87,7 @@ $('#desktop').onclick=()=>{
 };
 host?.addEventListener('message',({data:d})=>{
  if(d.systemInfo){sys=d.systemInfo;face();drawInstall();paintHealth();return}
- if(d.orbitUpdate){orbitVersion=d.orbitUpdate;fresh=d.newRelease;drawUpdates();return}
+ if(d.orbitUpdate){orbitVersion=d.orbitUpdate;checking=d.checking;enabled=d.enabled;drawUpdates();return}
  if(d.cancelled||d.wait){healthQueued=false;autoLaunch=false;busy=!!d.wait;currentMessage=d.wait?'正在处理上一个操作。':'已取消选择。';face();drawInstall();return}
  if(!d.state)return;
  if(d.local!==undefined){local=d.local;installedState=d.package}
@@ -104,12 +104,17 @@ host?.addEventListener('message',({data:d})=>{
 });
 function drawUpdates(){
  if(!$('#orbitUpdate'))return;
- $('#orbitUpdate').textContent=orbitVersion;
- $('#published').hidden=!fresh;
+ $('#orbitStatus').textContent=orbitVersion;
+ $('#orbitUpdate').disabled=checking;
+ $('#automatic').checked=enabled;
+ $('#automatic').disabled=!host;
+ $('#autoLabel').hidden=!host;
+ $('#orbitUpdate').textContent=host?'检查并下载':'查看 GitHub';
 }
 function catalog(){
- panel('应用与下载','<p class="explain">网站打不开时，先试「安装与更新」里的本地包。其他客户端使用各自的更新渠道。</p><div class="directory">'+['official','claude','qwen','lib:ollama','lm','regions'].map(k=>'<button data-visit="'+k+'"><span><b>'+apps[k][0]+'</b><small>'+apps[k][2]+'</small></span>'+nextIcon+'</button>').join('')+'</div><div class="mini"><span>Orbit 2.0</span><button id="orbitUpdate"></button><button id="published">查看发布页 ↗</button></div>');
+ panel('应用与下载','<p class="explain">网站打不开时，先试「安装与更新」里的本地包。其他客户端使用各自的更新渠道。</p><div class="directory">'+['official','claude','qwen','lib:ollama','lm','regions'].map(k=>'<button data-visit="'+k+'"><span><b>'+apps[k][0]+'</b><small>'+apps[k][2]+'</small></span>'+nextIcon+'</button>').join('')+'</div><section class="updates"><div class="mini"><strong>Orbit 2.1</strong><label id="autoLabel"><input id="automatic" type="checkbox"> 自动更新</label></div><p id="orbitStatus" role="status"></p><p>每天启动时最多检查一次。通过签名验证后，下次打开生效。</p><div class="mini"><button id="orbitUpdate"></button><button id="published">查看发布页 ↗</button></div></section>');
  box.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>visit(b.dataset.visit));
+ $('#automatic').onchange=e=>host?.postMessage(e.target.checked?'orbitOn':'orbitOff');
  $('#published').onclick=()=>visit('release');
  $('#orbitUpdate').onclick=()=>{if(host){orbitVersion='正在检查…';drawUpdates();host.postMessage('orbitUpdate')}else visit('release')};drawUpdates();
 }
@@ -132,7 +137,7 @@ function health(){
  if(!host)return tools(0);
  panel('一键体检','<p class="explain" id="advice"></p><div id="healthList"></div><p id="hardware" class="explain"></p><div class="pair"><button id="report">复制脱敏报告</button><button id="retest">重新检测</button></div><p class="explain">不含 IP、电脑名、用户名、路径、显卡型号或聊天记录。</p>');
  $('#report').onclick=()=>{
-  const t=document.createElement('textarea');t.value='Orbit 2.0 · 体检报告\n'+reportLines().map(r=>r.join('　')).join('\n');
+  const t=document.createElement('textarea');t.value='Orbit 2.1 · 体检报告\n'+reportLines().map(r=>r.join('　')).join('\n');
   t.style.cssText='position:absolute;opacity:0;top:0;left:0';box.append(t);t.select();let ok=false;
   try{ok=document.execCommand('copy')}catch{}if(ok){t.remove();$('#feedback').textContent='已复制，检查后可发给同学。'}else{t.style.cssText='width:100%;height:130px';t.select();$('#feedback').textContent='请按 Ctrl+C 手动复制。'}
  };
@@ -442,4 +447,4 @@ $('.fast').insertAdjacentHTML('afterend','<div class="assist"><button id="quiz">
 $('#quiz').onclick=selfTest;$('#faq').onclick=()=>questions(false);$('#terms').onclick=()=>questions(true);
 
 
-face();if(host){host.postMessage('system');run('local')}
+face();if(host){host.postMessage('system');run('local');host.postMessage('orbitReady')}

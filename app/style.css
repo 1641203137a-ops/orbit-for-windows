@@ -454,3 +454,10 @@ footer #pay{border-left:1px solid var(--rule)}
 .copy b{font-size:34px;font-weight:700;letter-spacing:-1px}
 .copy h2{font-size:clamp(42px,5vw,80px);line-height:1.25;margin:11vh 0 18px;color:white}
 .copy p{font-size:16px;line-height:1.9;color:#dbeaff;margin:8px 0}
+
+.updates{background:#f3f6ff;border-radius:15px;margin-top:18px;padding:2px 16px;color:#526485;font-size:13px}
+.updates label{cursor:pointer;display:flex;align-items:center;gap:6px}
+#automatic{width:18px;height:18px;accent-color:#1954dd}
+.updates #orbitStatus{font-weight:600;color:#193566;font-size:15px;margin-bottom:5px}
+.updates button{color:#174edb;padding:4px}
+.updates button:disabled{opacity:.5}

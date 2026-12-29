@@ -11,7 +11,7 @@ using System.Linq;
 
 static class Packages {
     internal const string Official="ChatGPT-x64.msix";
-    internal static string Nearby(){return Path.Combine(Application.StartupPath,Official);}
+    internal static string Nearby(){return Path.Combine(Path.GetDirectoryName(SelfUpdate.Entry),Official);}
     internal static string SelectPath(string mode,IWin32Window owner){
         if(mode=="nearby")return Nearby();
         if(mode!="offline"&&mode!="export")return "";
@@ -81,21 +81,6 @@ sealed partial class Orbit {
         });
         Tell(new{systemInfo=data});
     }
-    async void CheckOrbit(){
-        string label="无法检查 Orbit 更新",url="";
-        try{
-            string text=await Task.Run(()=>Request("https://api.github.com/repos/1641203137a-ops/orbit-for-windows/releases/latest",false));
-            var release=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(text);
-            Version other;
-            string tag=Convert.ToString(release["tag_name"]).TrimStart('v');
-            if(Version.TryParse(tag,out other)){
-                bool fresh=other>typeof(Orbit).Assembly.GetName().Version;
-                label=fresh?"发现公开版 "+other:"公开版 "+other+" · 暂无更高版本";
-                if(fresh)url="release";
-            }
-        }catch{}
-        Tell(new{orbitUpdate=label,newRelease=url!=""});
-    }
     bool Extra(string action){
         try{
             switch(action){
@@ -107,7 +92,10 @@ sealed partial class Orbit {
                     Execute(action=="nearby"?"offline":action,path);return true;
                 case "launch":Packages.Launch();return true;
                 case "system":SystemReport();return true;
-                case "orbitUpdate":CheckOrbit();return true;
+                case "orbitUpdate":CheckOrbit(true);return true;
+                case "orbitReady":SelfUpdate.Ready();CheckOrbit(false);return true;
+                case "orbitOn":AutoSetting(true);return true;
+                case "orbitOff":AutoSetting(false);return true;
                 case "release":OpenOfficial("https://github.com/1641203137a-ops/orbit-for-windows/releases/latest");return true;
                 case "store":OpenOfficial("ms-windows-store://pdp/?ProductId=9PLM9XGG6VKS");return true;
                 case "official":OpenOfficial("https://chatgpt.com/download/");return true;

@@ -2,10 +2,12 @@ param(
     [Parameter(Mandatory=$true)][string]$Html,
     [string]$Icon,
     [string]$Out = 'Orbit.exe',
+    [string]$Cover,
     [switch]$Probe
 )
 $ErrorActionPreference='Stop'
 $source = (Resolve-Path -LiteralPath $Html).Path
+if ($Cover) { $coverFile = (Resolve-Path -LiteralPath $Cover).Path }
 if ($Icon) { $iconFile = (Resolve-Path -LiteralPath $Icon).Path }
 $target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 Push-Location -LiteralPath $PSScriptRoot
@@ -31,8 +33,10 @@ try {
        '/resource:package\NOTICE.txt,WebView2.NOTICE.txt'
     )
     if ($Icon) { $options += "/win32icon:$iconFile" }
+    if ($Cover) { $options += "/resource:$coverFile,cover.png" }
+    $options += '/resource:release.pub,release.pub'
     if ($Probe) { $options += '/define:PROBE' }
-    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @options Orbit.cs Updater.cs Tools.cs Manager.cs /r:System.Management.dll /r:Microsoft.VisualBasic.dll '/r:System.Web.Extensions.dll' '/resource:Update.ps1,Update.ps1'
+    & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @options Orbit.cs Updater.cs Tools.cs Manager.cs SelfUpdate.cs /r:System.Management.dll /r:Microsoft.VisualBasic.dll '/r:System.Web.Extensions.dll' '/resource:Update.ps1,Update.ps1'
     if ($LASTEXITCODE) {throw 'Build failed.'}
     Get-Item -LiteralPath $target | Select-Object FullName,Length
 } finally {Pop-Location}

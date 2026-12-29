@@ -11,7 +11,7 @@ using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("Orbit")]
 [assembly: AssemblyProduct("Orbit")]
 [assembly: AssemblyDescription("Orbit · Codex 更新助手")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
 
 static class App {
     internal static byte[] Asset(string name) {
@@ -52,6 +52,8 @@ static class App {
 
     [STAThread]
     static void Main(string[] args) {
+        SelfUpdate.Child=args.Length==1 && args[0]=="--orbit-child";
+        if(args.Length==0 && SelfUpdate.StartCached())return;
         if(args.Length==1 && args[0]=="--basic"){Application.EnableVisualStyles();Packages.Basic();return;}
         if(args.Length==1 && (args[0]=="--check" || args[0]=="--verify" || args[0]=="--local")){
             Environment.ExitCode=Updater.Background(args[0].Substring(2)); return;
@@ -114,7 +116,7 @@ sealed partial class Orbit : Form {
         BackColor = paper;
         AutoScaleMode = AutoScaleMode.None;
         StartPosition = FormStartPosition.Manual;
-        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Icon = Icon.ExtractAssociatedIcon(SelfUpdate.Entry);
         var area = Screen.PrimaryScreen.WorkingArea;
         Location = area.Location;
         dpi = GetDpiForWindow(Handle);
@@ -238,7 +240,7 @@ sealed partial class Orbit : Form {
     void Serve(object sender, CoreWebView2WebResourceRequestedEventArgs e) {
         if (e.Request.Uri == Address && e.ResourceContext == CoreWebView2WebResourceContext.Document) {
             e.Response = environment.CreateWebResourceResponse(
-                new MemoryStream(App.Asset("index.html"), false), 200, "OK",
+                new MemoryStream(SelfUpdate.Page(), false), 200, "OK",
                 "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\n"+
                 "Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; "+
                 "img-src data: blob:; font-src data:; media-src data: blob:; base-uri 'none'; form-action 'none'");
