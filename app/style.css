@@ -461,3 +461,22 @@ footer #pay{border-left:1px solid var(--rule)}
 .updates #orbitStatus{font-weight:600;color:#193566;font-size:15px;margin-bottom:5px}
 .updates button{color:#174edb;padding:4px}
 .updates button:disabled{opacity:.5}
+
+#starter{color:#174edb;font-weight:650}
+.assist button{padding-inline:13px}
+#learnTabs{margin:14px 0 0}
+#learnTabs[hidden],#filters[hidden],.learnQR[hidden]{display:none!important}
+#filters button:nth-child(3){flex:1.45}
+#answers .learnLinks{display:flex;gap:20px}
+#answers .learnLinks button{padding:4px 0;margin:0 0 12px}
+.learnQR{display:flex;align-items:center;gap:14px;font-size:13px;line-height:1.9;color:#485f82;flex-wrap:wrap;margin:0 0 12px}
+.learnQR img{image-rendering:pixelated}
+@media(max-width:520px){.assist button{padding-inline:7px}#learnTabs button,#filters button{font-size:12px}#filters{gap:2px}#filters button:nth-child(2){flex:1}}
+
+#learnTabs button[hidden]{display:none!important}
+#filters button:nth-child(3){flex:1}
+#filters button:nth-child(4){flex:1.45}
+#learnTabs .ico{display:none}
+@media(max-width:500px){#filters{display:grid;grid-template-columns:repeat(4,1fr)}#learnTabs{display:grid;grid-template-columns:repeat(2,1fr)}}
+
+#allFAQ{color:#1753dd;white-space:nowrap;font-size:14px;padding:6px 0 6px 10px}

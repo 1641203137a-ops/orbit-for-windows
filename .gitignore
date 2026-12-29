@@ -18,6 +18,9 @@
 !desktop/Manager.cs
 !desktop/Tools.cs
 !knowledge/faq.json
+!knowledge/basics.json
+!knowledge/issues.json
+!app/help-links.json
 !knowledge/terms.json
 !knowledge/slang.json
 

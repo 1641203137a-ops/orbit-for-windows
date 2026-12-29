@@ -11,7 +11,7 @@ using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("Orbit")]
 [assembly: AssemblyProduct("Orbit")]
 [assembly: AssemblyDescription("Orbit · Codex 更新助手")]
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 
 static class App {
     internal static byte[] Asset(string name) {

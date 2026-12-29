@@ -104,6 +104,30 @@ sealed partial class Orbit {
                 case "qwen":OpenOfficial("https://www.qianwen.com/");return true;
                 case "claude":OpenOfficial("https://claude.com/download");return true;
                 case "lm":OpenOfficial("https://lmstudio.ai/download");return true;
+                case "learn:signup":OpenOfficial("https://support.google.com/accounts/answer/27441?hl=zh-Hans&co=GENIE.Platform%3DAndroid");return true;
+                case "learn:recovery":OpenOfficial("https://support.google.com/accounts/answer/183723?hl=zh-Hans");return true;
+                case "learn:two":OpenOfficial("https://support.google.com/accounts/answer/185839?hl=zh-Hans");return true;
+                case "learn:backup":OpenOfficial("https://support.google.com/accounts/answer/1187538?hl=zh-Hans");return true;
+                case "learn:recover":OpenOfficial("https://support.google.com/accounts/answer/7682439?hl=zh-Hans");return true;
+                case "learn:purchase":OpenOfficial("https://support.google.com/googleplay/answer/1626831?hl=zh-Hans");return true;
+                case "learn:orders":OpenOfficial("https://support.google.com/googleplay/answer/2850369?hl=zh-Hans");return true;
+                case "learn:cancel":OpenOfficial("https://support.google.com/googleplay/answer/7018481?hl=zh-Hans");return true;
+                case "learn:mfa":OpenOfficial("https://help.openai.com/en/articles/7967234");return true;
+                case "learn:verify":OpenOfficial("https://help.openai.com/en/articles/9889414");return true;
+                case "learn:devices":OpenOfficial("https://help.openai.com/en/articles/10471989");return true;
+                case "learn:trouble":OpenOfficial("https://help.openai.com/en/articles/7996703");return true;
+                case "learn:secure":OpenOfficial("https://help.openai.com/en/articles/8304786");return true;
+                case "learn:identity":OpenOfficial("https://support.google.com/accounts/answer/7299973?hl=zh-Hans");return true;
+                case "learn:sensitive":OpenOfficial("https://support.google.com/accounts/answer/7162782?hl=zh-Hans");return true;
+                case "learn:prompt":OpenOfficial("https://support.google.com/accounts/answer/7026266?hl=zh-Hans");return true;
+                case "learn:phone":OpenOfficial("https://support.google.com/accounts/answer/114129?hl=zh-Hans");return true;
+                case "learn:disabled":OpenOfficial("https://support.google.com/accounts/answer/40695?hl=zh-Hans");return true;
+                case "learn:network":OpenOfficial("https://help.openai.com/en/articles/9247338");return true;
+                case "learn:login":OpenOfficial("https://help.openai.com/en/articles/7426629");return true;
+                case "learn:antihelp":OpenOfficial("https://antigravity.google/docs/troubleshooting/");return true;
+                case "learn:antifaq":OpenOfficial("https://antigravity.google/docs/faq/");return true;
+                case "learn:antilanguage":OpenOfficial("https://antigravity.google/docs/settings/");return true;
+                case "learn:incognito":OpenOfficial("https://support.google.com/chrome/answer/95464?hl=zh-Hans");return true;
                 case "regions":OpenOfficial("https://help.openai.com/en/articles/7947663");return true;
             }
         }catch{Tell(new{cancelled=true});}

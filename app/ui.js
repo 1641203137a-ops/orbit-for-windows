@@ -112,7 +112,7 @@ function drawUpdates(){
  $('#orbitUpdate').textContent=host?'检查并下载':'查看 GitHub';
 }
 function catalog(){
- panel('应用与下载','<p class="explain">网站打不开时，先试「安装与更新」里的本地包。其他客户端使用各自的更新渠道。</p><div class="directory">'+['official','claude','qwen','lib:ollama','lm','regions'].map(k=>'<button data-visit="'+k+'"><span><b>'+apps[k][0]+'</b><small>'+apps[k][2]+'</small></span>'+nextIcon+'</button>').join('')+'</div><section class="updates"><div class="mini"><strong>Orbit 2.1</strong><label id="autoLabel"><input id="automatic" type="checkbox"> 自动更新</label></div><p id="orbitStatus" role="status"></p><p>每天启动时最多检查一次。通过签名验证后，下次打开生效。</p><div class="mini"><button id="orbitUpdate"></button><button id="published">查看发布页 ↗</button></div></section>');
+ panel('应用与下载','<p class="explain">网站打不开时，先试「安装与更新」里的本地包。其他客户端使用各自的更新渠道。</p><div class="directory">'+['official','claude','qwen','lib:ollama','lm','regions'].map(k=>'<button data-visit="'+k+'"><span><b>'+apps[k][0]+'</b><small>'+apps[k][2]+'</small></span>'+nextIcon+'</button>').join('')+'</div><section class="updates"><div class="mini"><strong>Orbit 2.2</strong><label id="autoLabel"><input id="automatic" type="checkbox"> 自动更新</label></div><p id="orbitStatus" role="status"></p><p>每天启动时最多检查一次。通过签名验证后，下次打开生效。</p><div class="mini"><button id="orbitUpdate"></button><button id="published">查看发布页 ↗</button></div></section>');
  box.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>visit(b.dataset.visit));
  $('#automatic').onchange=e=>host?.postMessage(e.target.checked?'orbitOn':'orbitOff');
  $('#published').onclick=()=>visit('release');
@@ -137,7 +137,7 @@ function health(){
  if(!host)return tools(0);
  panel('一键体检','<p class="explain" id="advice"></p><div id="healthList"></div><p id="hardware" class="explain"></p><div class="pair"><button id="report">复制脱敏报告</button><button id="retest">重新检测</button></div><p class="explain">不含 IP、电脑名、用户名、路径、显卡型号或聊天记录。</p>');
  $('#report').onclick=()=>{
-  const t=document.createElement('textarea');t.value='Orbit 2.1 · 体检报告\n'+reportLines().map(r=>r.join('　')).join('\n');
+  const t=document.createElement('textarea');t.value='Orbit 2.2 · 体检报告\n'+reportLines().map(r=>r.join('　')).join('\n');
   t.style.cssText='position:absolute;opacity:0;top:0;left:0';box.append(t);t.select();let ok=false;
   try{ok=document.execCommand('copy')}catch{}if(ok){t.remove();$('#feedback').textContent='已复制，检查后可发给同学。'}else{t.style.cssText='width:100%;height:130px';t.select();$('#feedback').textContent='请按 Ctrl+C 手动复制。'}
  };
@@ -393,7 +393,17 @@ function selfTest(){
  $('#trouble').onclick=()=>tools(0);
 }
 const faq=knowledge.faq;
-function questions(termsOnly=false){
+function questions(termsOnly=false,starter=false,rescue=false){
+ const basics=knowledge.basics.map(([topic,title,answer,aliases,tip,source,action])=>['新手',title,answer,action,aliases,tip,topic,source]);
+ const issues=knowledge.issues.map(([topic,title,answer,aliases,tip,source,action])=>['排错',title,answer,action,aliases,tip,topic,source]);
+ const topics=[...new Set([...basics,...issues].map(r=>r[6]))];
+ let selected=starter?topics[0]:'';
+ function helpLinks(key){
+  if(!key||key==='none')return '';
+  const [url,img]=knowledge.sources[key];
+  return '<div class="learnLinks"><button data-help="'+key+'">官方说明 ↗</button><button class="showQR" aria-expanded="false">手机扫码</button></div><div class="learnQR" hidden><img width="170" height="170" alt="官方帮助网页二维码" src="'+img+'"><span>用手机相机打开帮助页<br>'+new URL(url).hostname+'<br>扫码不会登录或付款</span></div>';
+ }
+
  const routes={
   chat:['打开 ChatGPT',()=>$('#start').click()],pay:['会员指南',()=>{box.close();$('#pay').click()}],
   install:['安装与更新',()=>{box.close();manage()}],shortcut:['桌面快捷方式',()=>tools(1)],quiz:['开始自测',selfTest],
@@ -403,14 +413,14 @@ function questions(termsOnly=false){
  const community=slangGroups.flatMap(([group,list])=>list.map(([name,alias,meaning,example])=>['AI 黑话',name,meaning,null,alias,example,group]));
  const priority=['跑付','台子','日抛','接码平台'];
  community.sort((a,b)=>(priority.includes(a[1])?0:1)-(priority.includes(b[1])?0:1));
- const rows=[...faq,...community,...termRows];
+ const rows=[...faq,...basics,...issues,...community,...termRows];
  const groups=['所有术语',...slangGroups.map(g=>g[0]),'AI 基础'];
- const filters=['全部','AI 黑话','入门','故障','会员','进阶'];let category=termsOnly?'AI 黑话':'全部';
- panel('常见问题与 AI 黑话','<input class="input" id="searchFaq" type="search" aria-label="搜索问题" placeholder="搜黑话，或贴一句群聊，比如“日抛不包二接”"><div id="filters">'+filters.map((n,i)=>'<button aria-pressed="'+(n===category)+'">'+n+'</button>').join('')+'</div><div class="lexbar"><div id="found" role="status"></div><select id="lexGroup" aria-label="按术语分类">'+groups.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></div><div id="answers"></div>');
+ const filters=['全部','新手','排错','AI 黑话','入门','故障','会员','进阶'];let category=rescue?'排错':starter?'新手':termsOnly?'AI 黑话':'全部';
+ panel(starter?'新手必看':rescue?'报错急救与常见问题':'常见问题与 AI 黑话','<input class="input" id="searchFaq" type="search" aria-label="搜索问题" maxlength="600" placeholder="粘贴报错原文，或搜「养号」「GPT 重连」「反重力汉化」"><div id="filters">'+filters.map((n,i)=>'<button aria-pressed="'+(n===category)+'">'+n+'</button>').join('')+'</div><div id="learnTabs" class="choose">'+topics.map((t,i)=>'<button data-section="'+(i<4?'新手':'排错')+'">'+t+'</button>').join('')+'</div><div class="lexbar"><div id="found" role="status"></div><button id="allFAQ">全部问答 →</button><select id="lexGroup" aria-label="按术语分类">'+groups.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></div><div id="answers"></div>');
  function update(){
   const q=$('#searchFaq').value.toLowerCase().trim().replace('装不上','安装失败').replace('充值','开会员').replace('招行电话','招商银行电话').replace(/(是什么意思|是啥意思|啥意思|是什么|是啥|什么意思|怎么用|[？?])+$/g,'').replace(/^什么是/,'');
-  const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_-]+/g,'');
-  const key=norm(q),parts=q.split(/\s+/).map(norm);
+  const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_.,?!'’”“「」…:。！？，、()（）【】\[\]。-]+/g,'');
+  const key=norm(q).replace(/reconnecting[1-9]\/5/g,'reconnecting1/5'),parts=q.split(/\s+/).map(norm);
   const chooser=$('#lexGroup');chooser.hidden=category!=='AI 黑话';
   const group=chooser.hidden||!+chooser.value?'':groups[+chooser.value];
   function mentioned(row){
@@ -423,28 +433,54 @@ function questions(termsOnly=false){
   function rank([cat,title,text,route,aliases='',tip='']){
     if(!key)return 1;
     if(norm(title)===key)return 6;
+    if(cat==='排错'){
+     const longest=Math.max(0,...aliases.split(' ').map(norm).filter(a=>a.length>=5&&key.includes(a)).map(a=>a.length));
+     if(longest)return 5.5+Math.min(longest,100)/1000;
+    }
     if(aliases.split(' ').some(a=>norm(a)===key))return 5;
     if(norm(title).includes(key))return 4;
     if(norm(aliases).includes(key))return 3;
     return parts.every(w=>norm([cat,title,aliases,text,tip].join(' ')).includes(w))?1:0;
   }
-  const pool=rows.filter(r=>(category==='全部'||category===r[0])&&(!group||(r[6]||'AI 基础')===group));
+  const showTopics=['新手','排错'].includes(category)&&!key;
+  const active=key&&['新手','排错'].includes(category)?'全部':category;
+  box.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===active)));
+  $('#learnTabs').hidden=!showTopics;
+  $('#allFAQ').hidden=!showTopics;
+  $('#filters').hidden=showTopics;
+  if(showTopics){
+   const tabs=Array.from(box.querySelectorAll('#learnTabs button'));
+   tabs.forEach(b=>b.hidden=b.dataset.section!==category);
+   if(!tabs.some(b=>!b.hidden&&b.textContent===selected))selected=tabs.find(b=>!b.hidden).textContent;
+   tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===selected)));
+  }
+  const pool=rows.filter(r=>(!showTopics||r[6]===selected)&&(active==='全部'||active===r[0])&&(!group||(r[6]||'AI 基础')===group));
   let matching=pool.filter(r=>rank(r)).sort((a,b)=>rank(b)-rank(a));
   const phrase=key&&(!matching.length||rank(matching[0])<4)?pool.filter(mentioned):[];
   if(phrase.length)matching=[...new Set([...phrase,...matching])];
-  $('#found').textContent=phrase.length?'识别到 '+phrase.length+' 个术语':matching.length+' 条'+(category==='AI 黑话'?'术语':'结果');
-  $('#answers').innerHTML=matching.map(([cat,title,answer,route,aliases,tip,topic])=>'<details><summary><span>'+title+(topic?'<small class="lexTag">'+topic+'</small>':'')+'</span>'+icon('m6 9 6 6 6-6')+'</summary><p>'+answer+'</p>'+(tip?'<p class="tip">'+tip+'</p>':'')+(route&&(host||!['install','shortcut','remind'].includes(route))?'<button data-route="'+route+'">'+routes[route][0]+' →</button>':'')+'</details>').join('')||'<p>没搜到，试试更短的词，或者选“全部”。</p>';
-  if(key&&matching.length&&(rank(matching[0])>=5||phrase.length))$('#answers details').open=true;
+  $('#found').textContent=showTopics?(category==='排错'?'本机搜索 · 请勿粘贴密码或验证码':'可离线阅读 · 点开问题看步骤'):phrase.length?'识别到 '+phrase.length+' 个术语':matching.length+' 条'+(category==='AI 黑话'?'术语':'结果');
+  $('#answers').innerHTML=matching.map(([cat,title,answer,route,aliases,tip,topic,source])=>'<details><summary><span>'+title+(topic&&!showTopics?'<small class="lexTag">'+topic+'</small>':'')+'</span>'+icon('m6 9 6 6 6-6')+'</summary><p>'+answer+'</p>'+(tip?'<p class="tip">'+tip+'</p>':'')+(route&&(host||!['install','shortcut','remind'].includes(route))?'<button data-route="'+route+'">'+routes[route][0]+' →</button>':'')+helpLinks(source)+'</details>').join('')||'<p>没搜到，试试更短的词，或者选“全部”。</p>';
+  if(showTopics)box.querySelectorAll('#answers details').forEach(el=>el.ontoggle=()=>{if(el.open){box.querySelectorAll('#answers details[open]').forEach(other=>{if(other!==el)other.open=false});requestAnimationFrame(()=>{if(el.isConnected&&el.open)$('#answers').scrollTop+=el.getBoundingClientRect().top-$('#answers').getBoundingClientRect().top})}});
+  box.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>openWeb('learn:'+b.dataset.help,knowledge.sources[b.dataset.help][0]));
+  box.querySelectorAll('.showQR').forEach(b=>b.onclick=()=>{
+   const qr=b.parentElement.nextElementSibling;qr.hidden=!qr.hidden;
+   b.setAttribute('aria-expanded',String(!qr.hidden));b.textContent=qr.hidden?'手机扫码':'收起二维码';
+   if(!qr.hidden)qr.scrollIntoView({block:'nearest'});
+  });
+  if(matching.length&&key&&(rank(matching[0])>=5||phrase.length))$('#answers details').open=true;
   $('#answers').scrollTop=0;
   box.querySelectorAll('[data-route]').forEach(b=>b.onclick=routes[b.dataset.route][1]);
  }
+ box.querySelectorAll('#learnTabs button').forEach(b=>b.onclick=()=>{selected=b.textContent;update()});
+ $('#allFAQ').onclick=()=>$('#filters button').click();
  $('#lexGroup').onchange=update;
  $('#searchFaq').oninput=update;
- box.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{category=b.textContent;$('#lexGroup').value='0';box.querySelectorAll('#filters button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));update()});
+ box.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{category=b.textContent;if(['排错','新手'].includes(category))$('#searchFaq').value='';$('#lexGroup').value='0';box.querySelectorAll('#filters button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));update()});
  update();
 }
-$('.fast').insertAdjacentHTML('afterend','<div class="assist"><button id="quiz">AI 变笨了？测一下</button><button id="faq">常见问题</button><button id="terms">AI 黑话</button></div>');
-$('#quiz').onclick=selfTest;$('#faq').onclick=()=>questions(false);$('#terms').onclick=()=>questions(true);
+$('.fast').insertAdjacentHTML('afterend','<div class="assist"><button id="starter">新手必看</button><button id="quiz">测降智</button><button id="faq">报错急救</button><button id="terms">AI 黑话</button></div>');
+$('#starter').onclick=()=>questions(false,true);
+$('#quiz').onclick=selfTest;$('#faq').onclick=()=>questions(false,false,true);$('#terms').onclick=()=>questions(true);
 
 
 face();if(host){host.postMessage('system');run('local');host.postMessage('orbitReady')}
